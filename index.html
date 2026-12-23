@@ -1,0 +1,592 @@
+<!doctype html>
+<!-- design & code: -pranav shantagiri -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="-pranav shantagiri">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>World's Hardest Game (My Edition)</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#04030a; --ink:#0a0816; --scene:#0b0a0d;
+    --red:#fc0040; --red-soft:#ff3d68; --blue:#2200fc; --blue-text:#8b7dff; --blue-glow:#4a35ff;
+    --paper:#efeae2; --synapse:#f4f2ff; --mist:#e9e8f2; --tape:#ffd400;
+    --hx-line:rgba(252,0,64,.85); --hair:rgba(200,194,255,.14); --hx-dim:rgba(239,234,226,.45);
+    --f-hx:"Archivo","Arial Black","Helvetica Neue",sans-serif;
+    --f-body:"Geist","Inter",system-ui,sans-serif;
+    --f-mono:"Geist Mono","JetBrains Mono",ui-monospace,monospace;
+    --gutter:clamp(16px,3vw,40px); --ease-out:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  html{background:var(--void)}
+  body{margin:0;padding:var(--gutter) var(--gutter) calc(var(--gutter)*1.5);background:var(--void);color:var(--paper);
+    font:400 16px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;user-select:none;touch-action:manipulation}
+  .top{height:34px;display:flex;align-items:center;justify-content:space-between;gap:14px;
+    border-bottom:1px solid var(--hx-line);font:800 11px var(--f-hx);letter-spacing:.04em;text-transform:uppercase;
+    white-space:nowrap;color:var(--paper)}
+  .top b{color:var(--red)}
+  .shell{width:min(100%,1280px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:var(--gutter);align-items:start;margin-top:var(--gutter)}
+  .board{position:relative;border:2px solid var(--red);background:var(--void);box-shadow:8px 8px 0 var(--blue-glow);overflow:hidden}
+  #cvs{display:block;width:100%;height:auto;aspect-ratio:550/347;background:var(--void);touch-action:none}
+  .hud{border:1px solid var(--hair);border-top:2px solid var(--red);background:var(--void);padding:var(--gutter);
+    display:flex;flex-direction:column;gap:22px;min-height:100%}
+  .hud .brand{font:800 11px var(--f-hx);letter-spacing:.04em;text-transform:uppercase;color:var(--red);
+    border-bottom:1px solid var(--hair);padding-bottom:14px}
+  .metric span{display:block;font:600 11px var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--hx-dim)}
+  .metric strong{display:block;margin-top:4px;font:900 30px/1 var(--f-hx);letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;color:var(--paper)}
+  .metric.deaths{border:2px solid var(--ink);background:var(--red);color:#fff;padding:14px 12px}
+  .metric.deaths span{color:rgba(255,255,255,.78)}
+  .metric.deaths strong{color:#fff;font-size:34px}
+  .hud .foot{font:600 11px/1.7 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--hx-dim)}
+  .hud .foot b{color:var(--red)}
+  .dpad{display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:8px;margin-top:6px}
+  .dpad button{border:2px solid var(--paper);background:var(--ink);color:var(--paper);font:900 16px/1 var(--f-hx);
+    box-shadow:3px 3px 0 var(--blue-glow);cursor:pointer}
+  .dpad button:hover,.dpad button:active,.dpad button:focus-visible{background:var(--paper);color:var(--ink);outline:none}
+  .dpad .u{grid-column:2;grid-row:1}.dpad .l{grid-column:1;grid-row:2}
+  .dpad .d{grid-column:2;grid-row:2}.dpad .r{grid-column:3;grid-row:2}
+
+  .overlay{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:12px;padding:var(--gutter);text-align:center;background:rgba(5,4,7,.92);border-top:2px solid var(--red)}
+  .overlay[hidden]{display:none}
+  .overlay .k{font:600 11px var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+  .overlay h1{margin:8px 0 4px;font:italic 900 clamp(36px,7vw,76px)/.88 var(--f-hx);letter-spacing:-.04em;
+    text-transform:uppercase;color:var(--paper);text-shadow:6px 6px 0 #241046}
+  .overlay p{max-width:52ch;margin:0;color:var(--mist);font:400 14px/1.55 var(--f-body)}
+  .overlay p b{color:var(--tape);font-weight:700}
+  .overlay button,.overlay .btn{border:2px solid var(--red);background:var(--red);color:#fff;
+    padding:12px 22px;font:900 12px/1 var(--f-hx);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;
+    box-shadow:4px 4px 0 var(--blue-glow)}
+  .overlay button:hover,.overlay button:focus-visible,.overlay .btn:hover,.overlay .btn:focus-visible{
+    background:var(--paper);border-color:var(--paper);color:var(--ink);box-shadow:2px 2px 0 var(--red);outline:none}
+  .overlay .btn{display:inline-block;text-decoration:none;border-color:var(--paper);background:var(--void);color:var(--paper)}
+  #clear{background:rgba(5,4,7,.94)}
+  #clear.photo{background-color:#050407;
+    background-image:linear-gradient(rgba(5,4,7,.88),rgba(5,4,7,.96)),url(https://picsum.photos/seed/evo-stage-02/1600/900?grayscale);
+    background-size:cover;background-position:center}
+  .clr-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+  .clr-actions button,.clr-actions .btn{font-size:11px;padding:10px 18px;box-shadow:3px 3px 0 var(--blue-glow)}
+  .challenge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:520px;margin-top:6px}
+  .challenge-grid button{padding:12px 8px;font-size:10px;box-shadow:none}
+  .challenge-grid button[disabled]{opacity:.35;cursor:not-allowed}
+  @media (max-width:900px){
+    body{padding:var(--gutter)}
+    .shell{grid-template-columns:1fr;gap:var(--gutter)}
+    .hud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:0}
+    .hud .brand,.hud .foot{grid-column:1/-1}
+    .dpad{display:grid}
+    .overlay h1{font-size:clamp(32px,9vw,58px)}
+    .overlay p{font-size:12px}
+    .challenge-grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="top"><span id="top-file">WORLD'S HARDEST GAME (MY EDITION)</span><span id="top-mode">/ ARCADE</span></div>
+
+<div class="shell">
+  <div class="board">
+    <canvas id="cvs" width="550" height="347" aria-label="World's Hardest Game (My Edition)"></canvas>
+
+    <div class="overlay" id="home-screen">
+      <div class="k" id="home-k">SIX STAGES</div>
+      <h1 id="home-h">WORLD'S<br>HARDEST GAME</h1>
+      <p id="home-copy">My edition. Collect every amber marker, avoid the blue patrols, and clear all six gates.</p>
+      <button type="button" id="startBtn">START</button>
+    </div>
+
+    <div class="overlay photo" id="clear" hidden>
+      <div class="k" id="clear-k">GATE CLEAR</div>
+      <h1 id="clear-h">STAGE<br>CLEAR</h1>
+      <p id="clear-stat"></p>
+      <div class="clr-actions" id="clear-actions">
+        <button type="button" id="nextBtn">CONTINUE →</button>
+        <button type="button" id="challengeBtn">OPTIONAL CHALLENGES</button>
+        <button type="button" id="retryBtn">RETRY STAGE</button>
+        <a class="btn" id="arcadeBtn" href="./" hidden>START OVER</a>
+      </div>
+    </div>
+
+    <div class="overlay" id="challenges" hidden>
+      <div class="k">OPTIONAL CHALLENGES</div>
+      <h1>EXTRA<br>PARTS</h1>
+      <p>None of these block the round. Clear any of them, or return to the final gate at any time.</p>
+      <div class="challenge-grid" id="challenge-grid"></div>
+      <button type="button" id="challengeBack">BACK TO FINAL GATE</button>
+    </div>
+  </div>
+
+  <aside class="hud">
+    <div class="brand">TELEMETRY</div>
+    <div class="metric deaths"><span>DEATHS</span><strong id="deaths">00</strong></div>
+    <div class="metric"><span>STAGE</span><strong id="level">01 / 03</strong></div>
+    <div class="metric"><span>COLLECTED</span><strong id="coins">0 / 0</strong></div>
+    <div class="metric"><span>ELAPSED</span><strong id="time">00:00</strong></div>
+    <div class="foot">MOVE <b>ARROWS / WASD</b><br>TOUCH <b>PAD BELOW</b><br>HIDDEN CODE <b>UNLISTED</b></div>
+    <div class="dpad" aria-label="Touch controls">
+      <button class="u" data-dir="up" aria-label="Up">▲</button>
+      <button class="l" data-dir="left" aria-label="Left">◀</button>
+      <button class="d" data-dir="down" aria-label="Down">▼</button>
+      <button class="r" data-dir="right" aria-label="Right">▶</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var arcadeMode = true;   // all six stages in a row
+
+  /* walkable rectangles: [x0,y0,x1,y1]. No screenshots, no image-derived collision. */
+  var LEVELS = [
+    // Three original levels: Patrol Lanes, The Vault, The Gauntlet.
+    {id:"m1", tier:"mandatory", label:"LEVEL 1", start:[60,174], exitCheck:"exit",
+      walls:[[36,120,108,228],[108,132,444,216],[444,120,516,228],[264,84,312,132]],
+      coins:[[192,141],[288,174],[348,207]],
+      checks:[{name:"spawn",kind:"spawn",x:60,y:174,w:24,h:24},{name:"cp1",kind:"checkpoint",x:288,y:102,w:24,h:24},{name:"exit",kind:"exit",x:492,y:174,w:24,h:24}],
+      checkpoints:{cp1:["spawn"],exit:["cp1"]},
+      enemies:[{path:[[138,140],[138,208]],speed:3.2,dir:1},{path:[[174,140],[174,208]],speed:3.2,dir:-1,offset:1},{path:[[210,140],[210,208]],speed:3.2,dir:1},{path:[[246,140],[246,208]],speed:3.2,dir:-1,offset:1},{path:[[330,140],[330,208]],speed:3.2,dir:1},{path:[[366,140],[366,208]],speed:3.2,dir:-1,offset:1},{path:[[402,140],[402,208]],speed:3.2,dir:1},{path:[[264,150],[312,150],[312,198],[264,198],[264,150]],loop:true,speed:2,dir:1},{path:[[264,150],[312,150],[312,198],[264,198],[264,150]],loop:true,speed:2,dir:1,offset:0.5}]},
+
+    {id:"m2", tier:"mandatory", label:"LEVEL 2", start:[60,174], exitCheck:"exit",
+      walls:[[36,156,180,192],[180,78,372,270],[372,156,516,192]],
+      coins:[[276,174],[198,96],[354,252]],
+      checks:[{name:"spawn",kind:"spawn",x:60,y:174,w:24,h:24},{name:"exit",kind:"exit",x:492,y:174,w:24,h:24}],
+      checkpoints:{exit:["spawn"]},
+      enemies:[{orbit:[276,174,34],speed:0.05,phase:0.000},{orbit:[276,174,34],speed:0.05,phase:1.571},{orbit:[276,174,34],speed:0.05,phase:3.142},{orbit:[276,174,34],speed:0.05,phase:4.712},{orbit:[276,174,70],speed:-0.032,phase:0.400},{orbit:[276,174,70],speed:-0.032,phase:1.447},{orbit:[276,174,70],speed:-0.032,phase:2.494},{orbit:[276,174,70],speed:-0.032,phase:3.542},{orbit:[276,174,70],speed:-0.032,phase:4.589},{orbit:[276,174,70],speed:-0.032,phase:5.636}]},
+
+    {id:"m3", tier:"mandatory", label:"LEVEL 3", start:[60,276], exitCheck:"exit",
+      walls:[[36,252,348,300],[300,96,348,252],[300,60,516,144]],
+      coins:[[204,264],[324,189],[408,102]],
+      checks:[{name:"spawn",kind:"spawn",x:60,y:276,w:24,h:24},{name:"cp0",kind:"checkpoint",x:324,y:276,w:24,h:24},{name:"cp1",kind:"checkpoint",x:324,y:84,w:24,h:24},{name:"exit",kind:"exit",x:492,y:126,w:24,h:24}],
+      checkpoints:{cp0:["spawn"],cp1:["spawn","cp0"],exit:["cp1"]},
+      enemies:[{path:[[120,262],[120,290]],speed:1.4,dir:1},{path:[[156,262],[156,290]],speed:1.4,dir:-1,offset:1},{path:[[192,262],[192,290]],speed:1.4,dir:1},{path:[[228,262],[228,290]],speed:1.4,dir:-1,offset:1},{path:[[264,262],[264,290]],speed:1.4,dir:1},{path:[[310,126],[338,126]],speed:1.4,dir:1},{path:[[310,168],[338,168]],speed:1.4,dir:-1,offset:1},{path:[[310,210],[338,210]],speed:1.4,dir:1},{path:[[310,248],[338,248]],speed:1.4,dir:-1,offset:1},{path:[[372,66],[444,66],[444,138],[372,138],[372,66]],loop:true,speed:2.4,dir:1},{path:[[372,66],[444,66],[444,138],[372,138],[372,66]],loop:true,speed:2.4,dir:1,offset:0.25},{path:[[372,66],[444,66],[444,138],[372,138],[372,66]],loop:true,speed:2.4,dir:1,offset:0.5},{path:[[372,66],[444,66],[444,138],[372,138],[372,66]],loop:true,speed:2.4,dir:1,offset:0.75}]},
+
+    {id:"o1", tier:"optional", label:"OPTIONAL 1", start:[60,174], exitCheck:"exit",
+      walls:[[36,120,132,228],[420,120,516,228],[132,120,420,168],[132,180,420,228],[252,120,312,228]],
+      coins:[[168,144],[168,204],[384,144],[384,204]],
+      checks:[{name:"spawn",kind:"spawn",x:60,y:174,w:24,h:24},{name:"cp1",kind:"checkpoint",x:300,y:174,w:24,h:24},{name:"exit",kind:"exit",x:492,y:174,w:24,h:24}],
+      checkpoints:{cp1:["spawn"],exit:["cp1"]},
+      enemies:[{path:[[216,132],[276,132],[336,132]],speed:4,dir:1},{path:[[216,216],[276,216],[336,216]],speed:4,dir:-1},{path:[[264,144],[264,174],[264,204]],speed:3,dir:1},{path:[[108,144],[108,174],[108,204]],speed:2,dir:1},{path:[[444,144],[444,174],[444,204]],speed:2,dir:-1}]},
+
+    {id:"o2", tier:"optional", label:"OPTIONAL 2", start:[60,120], exitCheck:"exit",
+      walls:[[36,144,516,216],[120,96,192,144],[360,216,432,276],[36,96,132,264],[420,96,516,264]],
+      coins:[[168,120],[372,252],[276,180]],
+      checks:[{name:"spawn",kind:"spawn",x:60,y:120,w:24,h:24},{name:"cp1",kind:"checkpoint",x:444,y:120,w:24,h:24},{name:"exit",kind:"exit",x:492,y:240,w:24,h:24}],
+      checkpoints:{cp1:["spawn"],exit:["cp1"]},
+      enemies:[{path:[[216,156],[276,156],[336,156]],speed:3,dir:1},{path:[[132,108],[132,126],[132,144]],speed:3,dir:1},{path:[[420,228],[420,246],[420,264]],speed:3,dir:-1},{path:[[84,168],[84,192],[84,216]],speed:3,dir:1},{path:[[444,168],[444,192],[444,216]],speed:3,dir:-1},{path:[[96,204],[156,204],[216,204]],speed:4,dir:1}]},
+
+    {id:"o3", tier:"optional", label:"OPTIONAL 3", start:[60,108], exitCheck:"exit",
+      walls:[[48,48,156,120],[396,48,504,120],[48,228,156,300],[396,228,504,300],[228,132,324,216],[156,72,396,96],[156,252,396,276],[96,120,120,228],[432,120,456,228],[264,96,288,132],[264,216,288,252],[156,168,228,192],[324,168,396,192]],
+      coins:[[108,84],[468,84],[108,264],[468,264],[276,174],[276,264]],
+      checks:[{name:"spawn",kind:"spawn",x:60,y:108,w:24,h:24},{name:"cp1",kind:"checkpoint",x:468,y:108,w:24,h:24},{name:"cp2",kind:"checkpoint",x:492,y:240,w:24,h:24},{name:"exit",kind:"exit",x:492,y:264,w:24,h:24}],
+      checkpoints:{cp1:["spawn"],cp2:["cp1"],exit:["cp2"]},
+      enemies:[{path:[[84,60],[108,60],[132,60]],speed:3,dir:1},{path:[[420,60],[444,60],[468,60]],speed:3,dir:1},{path:[[84,240],[108,240],[132,240]],speed:3,dir:1},{path:[[408,240],[432,240],[456,240]],speed:3,dir:-1},{path:[[240,156],[270,156],[300,156]],speed:3,dir:1},{path:[[276,144],[276,174],[276,204]],speed:3,dir:-1}]}
+  ];
+
+  var MANDATORY = 3;
+  var W=550,H=347,STEP=1/30,SPEED=3,PLAYER_HALF=9;
+  var cvs=document.getElementById("cvs"),ctx=cvs.getContext("2d");
+  var el={
+    topMode:document.getElementById("top-mode"), deaths:document.getElementById("deaths"),
+    level:document.getElementById("level"), coins:document.getElementById("coins"), time:document.getElementById("time"),
+    home:document.getElementById("home-screen"), start:document.getElementById("startBtn"),
+    clear:document.getElementById("clear"), clearK:document.getElementById("clear-k"), clearH:document.getElementById("clear-h"),
+    clearStat:document.getElementById("clear-stat"), next:document.getElementById("nextBtn"),
+    challenge:document.getElementById("challengeBtn"), retry:document.getElementById("retryBtn"),
+    arcade:document.getElementById("arcadeBtn"), challenges:document.getElementById("challenges"),
+    grid:document.getElementById("challenge-grid"), back:document.getElementById("challengeBack")
+  };
+
+  var mask=new Uint8Array(W*H);
+  var state="intro", stageIndex=0, stage=null, level=null;
+  var player={x:0,y:0,half:PLAYER_HALF};
+  var coins=[],enemies=[],checks=[],exitCheck=null,respawn={x:0,y:0},currentCheck="spawn";
+  var collected=0,totalCoins=0,coinMask=0,checkpointMask=0,deaths=0,mandatoryDeaths=0,elapsedSteps=0,totalSteps=0;
+  var moveReady=true,deathT=0,leftSpawn=false,started=false,running=false,last=0,acc=0;
+  var keys={left:false,right:false,up:false,down:false},buffer="";
+  var progress=loadProgress();
+  var LEDGER=window.EVO_LEDGER;
+  function logL2(extra){
+    if(arcadeMode||!LEDGER)return;
+    LEDGER.update(function(d){ d.l2.deaths=mandatoryDeaths; d.l2.steps=totalSteps; if(extra)extra(d); });
+  }
+  var returnState="intro";
+
+  function loadProgress(){
+    try{
+      var p=JSON.parse(localStorage.getItem("evo.l2progress")||"null");
+      if(p && p.v===1) return p;
+    }catch(e){}
+    return {v:1,mandatory:{m1:0,m2:0,m3:0},optional:{o1:0,o2:0,o3:0},lastMandatory:null,mandatoryDeaths:0};
+  }
+  function saveProgress(){ try{localStorage.setItem("evo.l2progress",JSON.stringify(progress));}catch(e){} }
+  function pad(n){ return String(n).padStart(2,"0"); }
+  function beep(freq,dur,type,vol){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+      if(!window.__l2ac) window.__l2ac=new AC();
+      var ac=window.__l2ac,g=ac.createGain(),o=ac.createOscillator(),t=ac.currentTime;
+      if(ac.state==="suspended") ac.resume();
+      o.type=type||"square"; o.frequency.setValueAtTime(freq||440,t);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||.05,t+.008);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(dur||.07));
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+(dur||.07)+.02);
+    }catch(e){}
+  }
+
+  function buildMask(){
+    mask.fill(0);
+    var off=document.createElement("canvas");off.width=W;off.height=H;
+    var o=off.getContext("2d",{willReadFrequently:true});o.fillStyle="#fff";
+    level.walls.forEach(function(r){ o.fillRect(r[0],r[1],r[2]-r[0],r[3]-r[1]); });
+    var d=o.getImageData(0,0,W,H).data;
+    for(var i=0,p=0;i<d.length;i+=4,p++) mask[p]=d[i+3]>0?1:0;
+  }
+  function walkable(x,y){ x=Math.round(x);y=Math.round(y);return x>=0&&y>=0&&x<W&&y<H&&mask[y*W+x]===1; }
+  function canPlace(x,y){
+    for(var dy=-PLAYER_HALF;dy<=PLAYER_HALF;dy+=PLAYER_HALF)
+      for(var dx=-PLAYER_HALF;dx<=PLAYER_HALF;dx+=PLAYER_HALF)
+        if(!walkable(x+dx,y+dy)) return false;
+    return true;
+  }
+  function circleRect(cx,cy,r,rx,ry,half){
+    var nx=Math.max(rx-half,Math.min(cx,rx+half)),ny=Math.max(ry-half,Math.min(cy,ry+half));
+    var dx=cx-nx,dy=cy-ny;return dx*dx+dy*dy<=r*r;
+  }
+  function rectHits(x,y,r){ return Math.abs(x-r.x)<=r.w/2+PLAYER_HALF && Math.abs(y-r.y)<=r.h/2+PLAYER_HALF; }
+  function findCheck(name){ for(var i=0;i<checks.length;i++) if(checks[i].name===name) return checks[i]; return null; }
+
+  function initEnemy(def){
+    if(def.orbit){
+      var oa=def.phase||0;
+      return {orbit:def.orbit,ang:oa,speed:def.speed,x:def.orbit[0]+Math.cos(oa)*def.orbit[2],y:def.orbit[1]+Math.sin(oa)*def.orbit[2],total:0};
+    }
+    var seg=0,cum=[0],total=0;
+    for(var i=0;i<def.path.length-1;i++){
+      var a=def.path[i],b=def.path[i+1];total+=Math.hypot(b[0]-a[0],b[1]-a[1]);cum.push(total);
+    }
+    var d0=(def.offset||0)*total, p0=def.path[0];
+    if(d0>0){ var ii=0; while(ii<cum.length-2 && d0>cum[ii+1]) ii++; var A=def.path[ii],B=def.path[ii+1],sp=(cum[ii+1]-cum[ii])||1,tt=(d0-cum[ii])/sp; p0=[A[0]+(B[0]-A[0])*tt,A[1]+(B[1]-A[1])*tt]; }
+    return {path:def.path,speed:def.speed,dir:def.dir||1,seg:seg,cum:cum,total:total,loop:!!def.loop,
+      dist:d0,x:p0[0],y:p0[1]};
+  }
+  function pointAt(e,d){
+    d=Math.max(0,Math.min(e.total,d));var i=0;
+    while(i<e.cum.length-2 && d>e.cum[i+1]) i++;
+    var a=e.path[i],b=e.path[i+1],span=e.cum[i+1]-e.cum[i]||1,t=(d-e.cum[i])/span;
+    return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  }
+  function advanceEnemies(){
+    for(var i=0;i<enemies.length;i++){
+      var e=enemies[i];
+      if(e.orbit){ e.ang+=e.speed; e.x=e.orbit[0]+Math.cos(e.ang)*e.orbit[2]; e.y=e.orbit[1]+Math.sin(e.ang)*e.orbit[2]; continue; }
+      if(e.total<=0)continue;
+      e.dist+=e.speed*e.dir;
+      if(e.loop){ e.dist=((e.dist%e.total)+e.total)%e.total; }
+      else {
+        if(e.dist>e.total){ e.dist=e.total-(e.dist-e.total);e.dir=-1; }
+        if(e.dist<0){ e.dist=-e.dist;e.dir=1; }
+      }
+      var p=pointAt(e,e.dist);e.x=p[0];e.y=p[1];
+      e.seg=0;while(e.seg<e.cum.length-2 && e.dist>e.cum[e.seg+1]) e.seg++;
+    }
+  }
+
+  function loadLevel(index,autoStart){
+    stageIndex=Math.max(0,Math.min(LEVELS.length-1,index));
+    stage=LEVELS[stageIndex];level=stage;
+    buildMask();
+    player.x=stage.start[0];player.y=stage.start[1];
+    respawn={x:player.x,y:player.y};currentCheck="spawn";
+    coins=stage.coins.map(function(c,i){return {x:c[0],y:c[1],taken:false,bit:1<<i};});
+    totalCoins=coins.length;collected=0;coinMask=0;checkpointMask=0;
+    checks=stage.checks.slice();exitCheck=findCheck(stage.exitCheck)||checks[checks.length-1];
+    enemies=stage.enemies.map(initEnemy);
+    elapsedSteps=0;moveReady=true;deathT=0;leftSpawn=false;started=!!autoStart;
+    state=autoStart?"playing":"intro";
+    el.home.hidden=!!autoStart;el.clear.hidden=true;el.challenges.hidden=true;
+    if(autoStart) logL2(function(d){d.l2.inLevel=true;});
+    updateHud();draw();
+  }
+
+  function die(){
+    if(!moveReady)return;
+    deaths++;if(stage.tier==="mandatory") mandatoryDeaths++;
+    logL2();
+    moveReady=false;deathT=15;beep(150,.24,"sawtooth",.08);
+    updateHud();
+  }
+  function respawnPlayer(){
+    player.x=respawn.x;player.y=respawn.y;moveReady=true;leftSpawn=false;
+    for(var i=0;i<coins.length;i++) coins[i].taken=!!(checkpointMask&(1<<i));
+    collected=0;coinMask=checkpointMask;
+    for(var j=0;j<coins.length;j++) if(coins[j].taken) collected++;
+    updateHud();
+  }
+
+  function updateHud(){
+    el.deaths.textContent=pad(deaths);
+    var done=0;for(var k in progress.mandatory) if(progress.mandatory[k]) done++;
+    var label=arcadeMode?pad(stageIndex+1)+" / "+pad(LEVELS.length):done+" / "+pad(MANDATORY)+" LEVELS";
+    if(!arcadeMode && state==="clear" && done===MANDATORY) label="3 / 3 LEVELS";
+    el.level.textContent=label;
+    el.coins.textContent=collected+" / "+totalCoins;
+    var shown=arcadeMode?elapsedSteps:totalSteps;
+    el.time.textContent=pad(Math.floor(shown/30/60))+":"+pad(Math.floor(shown/30)%60);
+  }
+
+  function setClear(kind){
+    state="clear";el.home.hidden=true;el.challenges.hidden=true;el.clear.hidden=false;
+    el.next.hidden=false;el.challenge.hidden=false;el.retry.hidden=false;el.arcade.hidden=!arcadeMode;
+    el.clearK.textContent=kind==="final"?"ALL SIX COMPLETE":(arcadeMode?"STAGE CLEAR":stage.label+" CLEAR");
+    el.clearH.innerHTML=kind==="final"?(arcadeMode?"ALL STAGES<br>CLEAR":"STAGE 2<br>COMPLETE"):"STAGE<br>CLEAR";
+    var stageText=arcadeMode?pad(stageIndex+1)+" / "+pad(LEVELS.length)+" STAGES":pad(Math.min(doneMandatory(),3))+" / 3 LEVELS";
+    el.clearStat.textContent=(kind==="final"?"ALL LEVELS CLEARED · ":"")+stageText+" · TOTAL DEATHS "+deaths+" · TOTAL TIME "+((arcadeMode?elapsedSteps:totalSteps)/30).toFixed(1)+"s";
+    if(kind==="final"){
+      if(arcadeMode){ el.next.hidden=true;el.challenge.hidden=true; }
+      else { el.next.textContent="MOVE TO SUBMISSION →";el.challenge.hidden=true; }
+    } else if(arcadeMode){
+      el.next.textContent="NEXT STAGE →";el.challenge.hidden=true;
+    } else if(stage.tier==="optional"){
+      el.next.textContent="BACK TO FINAL GATE";el.challenge.hidden=true;
+    } else {
+      el.next.textContent="CONTINUE →";el.challenge.hidden=true;
+    }
+    updateHud();
+  }
+  function doneMandatory(){var n=0;for(var k in progress.mandatory)if(progress.mandatory[k])n++;return n;}
+
+  function markStageDone(){
+    if(stage.tier==="mandatory"){
+      progress.mandatory[stage.id]=1;progress.lastMandatory=stage.id;progress.mandatoryDeaths=mandatoryDeaths;
+      var doneId=stage.id;
+      logL2(function(d){ d.l2.levels[doneId]=1; d.l2.inLevel=false; });
+    } else progress.optional[stage.id]=1;
+    saveProgress();
+  }
+  function handoff(){
+    if(arcadeMode)return;
+    try{
+      localStorage.setItem("evo.l2deaths",String(mandatoryDeaths));
+      localStorage.setItem("evo.l2score",String(Math.max(0,100-mandatoryDeaths)));
+      localStorage.setItem("evo.l2time",String(Math.round(totalSteps/30)));
+    }catch(e){}
+    var sc=Math.max(0,100-mandatoryDeaths);
+    logL2(function(d){ d.l2.done=true; d.l2.inLevel=false; d.l2.score=sc; d.stage=3; });
+    window.location.href="index.html?stage2=done";
+  }
+  function nextStep(){
+    if(state!=="clear")return;
+    if(!arcadeMode && stage.tier==="mandatory" && stage.id==="m3"){ handoff();return; }
+    if(!arcadeMode && stage.tier==="optional"){
+      loadLevel(2,true);setClear("final");return;
+    }
+    if(stageIndex<LEVELS.length-1) loadLevel(stageIndex+1,true);
+    else setClear("final");
+  }
+
+  function completeStage(){
+    if(state!=="playing")return;
+    state="clear";beep(720,.14,"square",.06);markStageDone();
+    if(!arcadeMode && stage.id==="m3") setClear("final");
+    else setClear("clear");
+  }
+
+  function update(){
+    elapsedSteps++;
+    if(started&&state==="playing"&&!arcadeMode){ totalSteps++; if(totalSteps%30===0) logL2(); }
+    advanceEnemies();
+    if(!started||state!=="playing")return;
+    if(deathT>0){ deathT--;if(deathT===0)respawnPlayer();return; }
+    var dx=(keys.right?SPEED:0)-(keys.left?SPEED:0),dy=(keys.down?SPEED:0)-(keys.up?SPEED:0);
+    if(dx&&canPlace(player.x+dx,player.y))player.x+=dx;
+    if(dy&&canPlace(player.x,player.y+dy))player.y+=dy;
+    if(Math.hypot(player.x-respawn.x,player.y-respawn.y)>18) leftSpawn=true;
+    for(var i=0;i<enemies.length;i++){
+      if(circleRect(enemies[i].x,enemies[i].y,6.5,player.x,player.y,PLAYER_HALF)){die();return;}
+    }
+    for(var c=0;c<checks.length;c++){
+      var ch=checks[c];if(ch.name===stage.exitCheck||ch.kind==="spawn")continue;
+      var allowed=stage.checkpoints[ch.name]||[];
+      if(allowed.indexOf(currentCheck)>=0 && rectHits(player.x,player.y,ch)){
+        currentCheck=ch.name;respawn={x:ch.x,y:ch.y};checkpointMask=coinMask;
+        beep(540,.09,"triangle",.05);
+      }
+    }
+    for(var j=0;j<coins.length;j++){
+      var co=coins[j];
+      if(!co.taken && circleRect(co.x,co.y,6.5,player.x,player.y,PLAYER_HALF)){
+        co.taken=true;coinMask|=co.bit;collected++;beep(900,.07,"square",.05);
+      }
+    }
+    if(totalCoins>0 && collected===totalCoins && leftSpawn && rectHits(player.x,player.y,exitCheck)) completeStage();
+    updateHud();
+  }
+
+  function drawFloor(){
+    ctx.fillStyle="#efeae2";ctx.strokeStyle="#0b0a0d";ctx.lineWidth=2;
+    level.walls.forEach(function(r){
+      var x=r[0],y=r[1],w=r[2]-r[0],h=r[3]-r[1];
+      ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);
+      ctx.fillStyle="rgba(11,10,13,.07)";
+      for(var gy=y+12;gy<y+h;gy+=25) for(var gx=x+12;gx<x+w;gx+=25) ctx.fillRect(gx,gy,2,2);
+      ctx.fillStyle="#efeae2";
+    });
+  }
+  function draw(){
+    ctx.fillStyle="#04030a";ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle="rgba(239,234,226,.05)";ctx.lineWidth=1;
+    for(var gx=0;gx<W;gx+=25){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+    for(var gy=0;gy<H;gy+=25){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+    drawFloor();
+    checks.forEach(function(ch){
+      if(ch.kind==="spawn")return;
+      if(ch.name===exitCheck.name){
+        var unlocked=totalCoins>0&&collected===totalCoins;
+        ctx.strokeStyle=unlocked?"#ffd400":"rgba(252,0,64,.7)";
+        ctx.lineWidth=unlocked?3:1;
+        ctx.strokeRect(ch.x-ch.w/2,ch.y-ch.h/2,ch.w,ch.h);
+        if(unlocked){ctx.fillStyle="#ffd400";ctx.fillRect(ch.x-3,ch.y-3,6,6);}
+      }else{
+        ctx.fillStyle=ch.name===currentCheck?"#ffd400":"#fc0040";
+        ctx.fillRect(ch.x-6,ch.y-7,12,14);ctx.strokeStyle="#0b0a0d";ctx.lineWidth=2;ctx.strokeRect(ch.x-6,ch.y-7,12,14);
+      }
+    });
+    coins.forEach(function(c){
+      if(c.taken)return;
+      ctx.fillStyle="#0b0a0d";ctx.beginPath();ctx.arc(c.x,c.y,6.5,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#ffd400";ctx.beginPath();ctx.arc(c.x,c.y,3.5,0,Math.PI*2);ctx.fill();
+    });
+    enemies.forEach(function(e){
+      ctx.fillStyle="#2200fc";ctx.strokeStyle="#efeae2";ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(e.x,e.y,6.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+    });
+    ctx.fillStyle=(deathT>0&&Math.floor(deathT/3)%2===0)?"#efeae2":"#fc0040";
+    ctx.strokeStyle="#0b0a0d";ctx.lineWidth=2;
+    ctx.fillRect(player.x-9,player.y-9,18,18);ctx.strokeRect(player.x-9,player.y-9,18,18);
+  }
+  function loop(now){
+    if(!running)return;
+    var dt=last?(now-last)/1000:0;last=now;acc+=Math.min(dt,.12);
+    var guard=0;while(acc>=STEP&&guard<6){update();acc-=STEP;guard++;}
+    draw();requestAnimationFrame(loop);
+  }
+  function startLoop(){ if(!running){running=true;last=0;acc=0;requestAnimationFrame(loop);} }
+
+  function beginStage(){ if(state!=="intro")return;started=true;state="playing";el.home.hidden=true;el.clear.hidden=true;logL2(function(d){d.l2.inLevel=true;});startLoop(); }
+  function restartStage(){ loadLevel(stageIndex,true);startLoop(); }
+  function showChallenges(){
+    returnState=state;state="challenges";el.home.hidden=true;el.clear.hidden=true;el.challenges.hidden=false;
+    el.grid.innerHTML="";
+    LEVELS.slice(MANDATORY).forEach(function(s){
+      var b=document.createElement("button");b.type="button";
+      b.textContent=s.label+(progress.optional[s.id]?" ✓":"");
+      b.addEventListener("click",function(){loadLevel(LEVELS.indexOf(s),true);startLoop();});
+      el.grid.appendChild(b);
+    });
+  }
+  function backFromChallenges(){
+    el.challenges.hidden=true;loadLevel(2,false);setClear("final");
+  }
+
+  el.start.addEventListener("click",beginStage);
+  el.next.addEventListener("click",nextStep);
+  el.retry.addEventListener("click",restartStage);
+  el.challenge.addEventListener("click",showChallenges);
+  el.back.addEventListener("click",backFromChallenges);
+
+  var KEY={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down",a:"left",d:"right",w:"up",s:"down"};
+  document.addEventListener("keydown",function(e){
+    if(e.repeat)return;
+    var k=e.key;
+    if(k&&k.length===1){
+      buffer=(buffer+k.toLowerCase()).slice(-8);
+      if(buffer==="evolveai"){
+        buffer="";
+        try{var eg=JSON.parse(localStorage.getItem("evo-eggs")||"[]");if(eg.indexOf("cheat")<0){eg.push("cheat");localStorage.setItem("evo-eggs",JSON.stringify(eg));}}catch(_){}
+        if(!arcadeMode){
+          // hidden code: skips the current level only (deaths so far stay on the record); type it again for the next one
+          if(state==="clear"||state==="challenges"||!stage||stage.tier!=="mandatory") return;
+          beep(720,.14,"square",.06);
+          markStageDone();
+          if(stage.id==="m3") setClear("final"); else setClear("clear");
+        }else{
+          deaths=0;mandatoryDeaths=0;
+          LEVELS.forEach(function(s){if(s.tier==="mandatory")progress.mandatory[s.id]=1;else progress.optional[s.id]=1;});
+          saveProgress();loadLevel(LEVELS.length-1,false);setClear("final");
+        }
+        return;
+      }
+    }
+    var dir=KEY[k]||KEY[(k||"").toLowerCase()];
+    if(dir){e.preventDefault();keys[dir]=true;return;}
+    if((k===" "||k==="Enter")&&state==="intro"){e.preventDefault();beginStage();return;}
+  },true);
+  document.addEventListener("keyup",function(e){
+    var k=e.key,dir=KEY[k]||KEY[(k||"").toLowerCase()];if(dir){e.preventDefault();keys[dir]=false;}
+  },true);
+  window.addEventListener("blur",function(){keys.left=keys.right=keys.up=keys.down=false;});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-dir]"),function(b){
+    var dir=b.getAttribute("data-dir");
+    b.addEventListener("pointerdown",function(e){e.preventDefault();keys[dir]=true;});
+    b.addEventListener("pointerup",function(){keys[dir]=false;});
+    b.addEventListener("pointercancel",function(){keys[dir]=false;});
+    b.addEventListener("pointerleave",function(){keys[dir]=false;});
+  });
+
+  /* read-only QA surface; no setters, no state mutation */
+  window.__L2_TEST__={
+    version:"l2-qa-1",
+    snapshot:function(){
+      return {
+        mode:arcadeMode?"arcade":"assessment",state:state,stageIndex:stageIndex,stageId:stage&&stage.id,
+        stageCount:LEVELS.length,mandatoryCount:MANDATORY,optionalCount:LEVELS.length-MANDATORY,
+        mandatoryDone:doneMandatory(),player:{x:player.x,y:player.y},respawn:{x:respawn.x,y:respawn.y},
+        currentCheck:currentCheck,coins:{taken:collected,total:totalCoins},
+        enemies:enemies.map(function(e){return {x:e.x,y:e.y,path:e.path,speed:e.speed,dir:e.dir,dist:e.dist};}),
+        deaths:deaths,elapsedSteps:elapsedSteps,moveReady:moveReady,deathT:deathT,
+        stageButton:{visible:!el.next.hidden&&!el.clear.hidden,enabled:!el.next.disabled,text:el.next.textContent.trim()}
+      };
+    },
+    stage:function(i){var s=LEVELS[i];return s?{id:s.id,tier:s.tier,label:s.label,start:s.start,walls:s.walls,coins:s.coins,checks:s.checks,checkpoints:s.checkpoints,exitCheck:s.exitCheck,enemies:s.enemies.map(function(e){return {path:e.path,speed:e.speed,dir:e.dir};})}:null;},
+    canPlace:canPlace,walkable:walkable
+  };
+
+  function boot(){
+    if(!arcadeMode){
+      var rec=LEDGER&&LEDGER.get();
+      if(!rec||rec.finished||rec.stage<2){ window.location.replace("index.html"); return; }
+      if(rec.stage>=3){ window.location.replace("index.html?stage2=done"); return; }
+      deaths=mandatoryDeaths=rec.l2.deaths||0;
+      totalSteps=rec.l2.steps||0;
+      progress.mandatory={m1:rec.l2.levels.m1?1:0,m2:rec.l2.levels.m2?1:0,m3:rec.l2.levels.m3?1:0};
+      if(rec.l2.inLevel){                                // left mid-level: that costs a death
+        deaths++;mandatoryDeaths++;
+        logL2(function(d){ d.l2.inLevel=false; d.l2.reloads=(d.l2.reloads||0)+1; });
+      }
+    }
+    if(arcadeMode){progress={v:1,mandatory:{m1:0,m2:0,m3:0},optional:{o1:0,o2:0,o3:0},lastMandatory:null,mandatoryDeaths:0};loadLevel(0,false);}
+    else if(doneMandatory()===MANDATORY){loadLevel(2,false);setClear("final");}
+    else{
+      var first=0;for(var i=0;i<MANDATORY;i++) if(!progress.mandatory[LEVELS[i].id]){first=i;break;}
+      loadLevel(first,false);
+    }
+    updateHud();
+  }
+  boot();
+  window.addEventListener("pagehide",function(){ if(started) logL2(); });
+})();
+</script>
+<script>try { console.log("%cdesign & code \u2014 pranav shantagiri", "font: 10px monospace; color: #fc0040"); } catch (e) {}</script>
+<!-- -pranav shantagiri · end of file -->
+<script src="cursor.js" defer></script>
+</body>
+</html>
