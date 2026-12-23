@@ -45,6 +45,9 @@
   .metric.deaths strong{color:#fff;font-size:34px}
   .hud .foot{font:600 11px/1.7 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--hx-dim)}
   .hud .foot b{color:var(--red)}
+  .tools{display:flex;gap:8px}
+  .tools button{flex:1;min-height:44px;border:1px solid var(--hair);background:var(--ink);color:var(--paper);font:800 11px var(--f-hx);letter-spacing:.04em;cursor:pointer}
+  .tools button:hover,.tools button:focus-visible{background:var(--paper);color:var(--ink);outline:none}
   .dpad{display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:8px;margin-top:6px}
   .dpad button{border:2px solid var(--paper);background:var(--ink);color:var(--paper);font:900 16px/1 var(--f-hx);
     box-shadow:3px 3px 0 var(--blue-glow);cursor:pointer}
@@ -66,14 +69,17 @@
   .overlay button:hover,.overlay button:focus-visible,.overlay .btn:hover,.overlay .btn:focus-visible{
     background:var(--paper);border-color:var(--paper);color:var(--ink);box-shadow:2px 2px 0 var(--red);outline:none}
   .overlay .btn{display:inline-block;text-decoration:none;border-color:var(--paper);background:var(--void);color:var(--paper)}
+  .overlay button.alt{background:var(--void);border-color:var(--paper)}
+  .overlay button.alt:hover,.overlay button.alt:focus-visible{background:var(--paper)}
   #clear{background:rgba(5,4,7,.94)}
   #clear.photo{background-color:#050407;
     background-image:linear-gradient(rgba(5,4,7,.88),rgba(5,4,7,.96)),url(https://picsum.photos/seed/evo-stage-02/1600/900?grayscale);
     background-size:cover;background-position:center}
   .clr-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
   .clr-actions button,.clr-actions .btn{font-size:11px;padding:10px 18px;box-shadow:3px 3px 0 var(--blue-glow)}
-  .challenge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:520px;margin-top:6px}
-  .challenge-grid button{padding:12px 8px;font-size:10px;box-shadow:none}
+  .challenge-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;max-width:760px;margin-top:6px}
+  .challenge-grid button{padding:12px 6px;font-size:11px;line-height:1.3;box-shadow:none}
+  .challenge-grid button b{display:block;font-size:20px}.challenge-grid button small{display:block;font:500 11px var(--f-mono);opacity:.85}
   .challenge-grid button[disabled]{opacity:.35;cursor:not-allowed}
   @media (max-width:900px){
     body{padding:var(--gutter)}
@@ -83,7 +89,13 @@
     .dpad{display:grid}
     .overlay h1{font-size:clamp(32px,9vw,58px)}
     .overlay p{font-size:12px}
-    .challenge-grid{grid-template-columns:1fr}
+    .challenge-grid{gap:5px}.hud .brand{display:none}
+  }
+  @media (max-width:560px){
+    .board{aspect-ratio:auto}
+    .overlay{gap:6px;padding:8px}.overlay h1{font-size:30px;margin:2px 0}
+    .overlay button,.overlay .btn{padding:10px 12px}
+    .challenge-grid button{padding:5px 2px;font-size:0}.challenge-grid button b{font-size:16px}.challenge-grid button small{font-size:10px}
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
@@ -96,10 +108,10 @@
     <canvas id="cvs" width="550" height="347" aria-label="World's Hardest Game (My Edition)"></canvas>
 
     <div class="overlay" id="home-screen">
-      <div class="k" id="home-k">SIX STAGES</div>
+      <div class="k" id="home-k">TEN STAGES</div>
       <h1 id="home-h">WORLD'S<br>HARDEST GAME</h1>
-      <p id="home-copy">My edition. Collect every amber marker, avoid the blue patrols, and clear all six gates.</p>
-      <button type="button" id="startBtn">START</button>
+      <p id="home-copy">My edition. Collect every amber marker, avoid the blue patrols, and clear all ten gates.</p>
+      <div class="clr-actions"><button type="button" id="startBtn">START</button><button type="button" class="alt" id="stagesBtn">STAGES</button></div>
     </div>
 
     <div class="overlay photo" id="clear" hidden>
@@ -108,28 +120,38 @@
       <p id="clear-stat"></p>
       <div class="clr-actions" id="clear-actions">
         <button type="button" id="nextBtn">CONTINUE →</button>
-        <button type="button" id="challengeBtn">OPTIONAL CHALLENGES</button>
+        <button type="button" id="challengeBtn">STAGES</button>
         <button type="button" id="retryBtn">RETRY STAGE</button>
         <a class="btn" id="arcadeBtn" href="./" hidden>START OVER</a>
       </div>
     </div>
 
     <div class="overlay" id="challenges" hidden>
-      <div class="k">OPTIONAL CHALLENGES</div>
-      <h1>EXTRA<br>PARTS</h1>
-      <p>None of these block the round. Clear any of them, or return to the final gate at any time.</p>
+      <div class="k">PICK A STAGE</div>
       <div class="challenge-grid" id="challenge-grid"></div>
-      <button type="button" id="challengeBack">BACK TO FINAL GATE</button>
+      <button type="button" id="challengeBack">BACK</button>
+    </div>
+
+    <div class="overlay" id="paused" hidden>
+      <div class="k" id="paused-k"></div>
+      <h1>PAUSED</h1>
+      <div class="clr-actions">
+        <button type="button" id="resumeBtn">RESUME</button>
+        <button type="button" class="alt" id="againBtn">RETRY STAGE</button>
+        <button type="button" class="alt" id="pickBtn">STAGES</button>
+      </div>
     </div>
   </div>
 
   <aside class="hud">
     <div class="brand">TELEMETRY</div>
     <div class="metric deaths"><span>DEATHS</span><strong id="deaths">00</strong></div>
-    <div class="metric"><span>STAGE</span><strong id="level">01 / 03</strong></div>
+    <div class="metric"><span id="stage-name">STAGE</span><strong id="level">01 / 10</strong></div>
     <div class="metric"><span>COLLECTED</span><strong id="coins">0 / 0</strong></div>
     <div class="metric"><span>ELAPSED</span><strong id="time">00:00</strong></div>
-    <div class="foot">MOVE <b>ARROWS / WASD</b><br>TOUCH <b>PAD BELOW</b><br>HIDDEN CODE <b>UNLISTED</b></div>
+    <div class="metric"><span>BEST</span><strong id="best">--</strong></div>
+    <div class="foot">MOVE <b>ARROWS / WASD</b><br>TOUCH <b>DRAG ON THE BOARD</b><br>PAUSE <b>P</b> RETRY <b>R</b><br>HIDDEN CODE <b>UNLISTED</b></div>
+    <div class="tools"><button type="button" id="pauseBtn">PAUSE</button><button type="button" id="muteBtn">SOUND ON</button></div>
     <div class="dpad" aria-label="Touch controls">
       <button class="u" data-dir="up" aria-label="Up">▲</button>
       <button class="l" data-dir="left" aria-label="Left">◀</button>
@@ -143,52 +165,103 @@
 (function(){
   "use strict";
 
-  var arcadeMode = true;   // all six stages in a row
+  var arcadeMode = true;   // all ten stages in a row
+
+  /* A row of posts sliding up and down, neighbours in opposite directions. */
+  function posts(x0,x1,gap,y0,y1,speed){
+    for(var out=[],x=x0,i=0;x<=x1;x+=gap,i++) out.push({path:[[x,y0],[x,y1]],speed:speed,dir:i%2?-1:1,offset:i%2});
+    return out;
+  }
+  /* Two patrols circling each other, repeated along a corridor. */
+  function pairs(x0,x1,gap,y,rad,speed){
+    for(var out=[],x=x0,i=0;x<=x1;x+=gap,i++) out.push({orbit:[x,y,rad],speed:i%2?-speed:speed,phase:0},{orbit:[x,y,rad],speed:i%2?-speed:speed,phase:Math.PI});
+    return out;
+  }
+  /* Straight arms turning round a hub. */
+  function mill(x,y,arms,radii,speed){
+    var out=[];
+    for(var i=0;i<arms;i++) radii.forEach(function(rad){ out.push({orbit:[x,y,rad],speed:speed,phase:Math.PI*2*i/arms+Math.PI/4}); });
+    return out;
+  }
+  /* n patrols spaced evenly round a rectangle. */
+  function belt(x0,y0,x1,y1,n,speed){
+    for(var out=[],i=0;i<n;i++) out.push({path:[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]],speed:Math.abs(speed),dir:speed<0?-1:1,offset:i/n,loop:true});
+    return out;
+  }
 
   /* walkable rectangles: [x0,y0,x1,y1]. No screenshots, no image-derived collision. */
   var LEVELS = [
     // Three original levels: Patrol Lanes, The Vault, The Gauntlet.
-    {id:"m1", tier:"mandatory", label:"LEVEL 1", start:[60,174], exitCheck:"exit",
+    {id:"m1", name:"Patrol Lanes", tier:"mandatory", label:"LEVEL 1", start:[60,174], exitCheck:"exit",
       walls:[[36,120,108,228],[108,132,444,216],[444,120,516,228],[264,84,312,132]],
       coins:[[192,141],[288,174],[348,207]],
       checks:[{name:"spawn",kind:"spawn",x:60,y:174,w:24,h:24},{name:"cp1",kind:"checkpoint",x:288,y:102,w:24,h:24},{name:"exit",kind:"exit",x:492,y:174,w:24,h:24}],
       checkpoints:{cp1:["spawn"],exit:["cp1"]},
       enemies:[{path:[[138,140],[138,208]],speed:3.2,dir:1},{path:[[174,140],[174,208]],speed:3.2,dir:-1,offset:1},{path:[[210,140],[210,208]],speed:3.2,dir:1},{path:[[246,140],[246,208]],speed:3.2,dir:-1,offset:1},{path:[[330,140],[330,208]],speed:3.2,dir:1},{path:[[366,140],[366,208]],speed:3.2,dir:-1,offset:1},{path:[[402,140],[402,208]],speed:3.2,dir:1},{path:[[264,150],[312,150],[312,198],[264,198],[264,150]],loop:true,speed:2,dir:1},{path:[[264,150],[312,150],[312,198],[264,198],[264,150]],loop:true,speed:2,dir:1,offset:0.5}]},
 
-    {id:"m2", tier:"mandatory", label:"LEVEL 2", start:[60,174], exitCheck:"exit",
+    {id:"m2", name:"The Vault", tier:"mandatory", label:"LEVEL 2", start:[60,174], exitCheck:"exit",
       walls:[[36,156,180,192],[180,78,372,270],[372,156,516,192]],
       coins:[[276,174],[198,96],[354,252]],
       checks:[{name:"spawn",kind:"spawn",x:60,y:174,w:24,h:24},{name:"exit",kind:"exit",x:492,y:174,w:24,h:24}],
       checkpoints:{exit:["spawn"]},
       enemies:[{orbit:[276,174,34],speed:0.05,phase:0.000},{orbit:[276,174,34],speed:0.05,phase:1.571},{orbit:[276,174,34],speed:0.05,phase:3.142},{orbit:[276,174,34],speed:0.05,phase:4.712},{orbit:[276,174,70],speed:-0.032,phase:0.400},{orbit:[276,174,70],speed:-0.032,phase:1.447},{orbit:[276,174,70],speed:-0.032,phase:2.494},{orbit:[276,174,70],speed:-0.032,phase:3.542},{orbit:[276,174,70],speed:-0.032,phase:4.589},{orbit:[276,174,70],speed:-0.032,phase:5.636}]},
 
-    {id:"m3", tier:"mandatory", label:"LEVEL 3", start:[60,276], exitCheck:"exit",
+    {id:"m3", name:"The Gauntlet", tier:"mandatory", label:"LEVEL 3", start:[60,276], exitCheck:"exit",
       walls:[[36,252,348,300],[300,96,348,252],[300,60,516,144]],
       coins:[[204,264],[324,189],[408,102]],
       checks:[{name:"spawn",kind:"spawn",x:60,y:276,w:24,h:24},{name:"cp0",kind:"checkpoint",x:324,y:276,w:24,h:24},{name:"cp1",kind:"checkpoint",x:324,y:84,w:24,h:24},{name:"exit",kind:"exit",x:492,y:126,w:24,h:24}],
       checkpoints:{cp0:["spawn"],cp1:["spawn","cp0"],exit:["cp1"]},
       enemies:[{path:[[120,262],[120,290]],speed:1.4,dir:1},{path:[[156,262],[156,290]],speed:1.4,dir:-1,offset:1},{path:[[192,262],[192,290]],speed:1.4,dir:1},{path:[[228,262],[228,290]],speed:1.4,dir:-1,offset:1},{path:[[264,262],[264,290]],speed:1.4,dir:1},{path:[[310,126],[338,126]],speed:1.4,dir:1},{path:[[310,168],[338,168]],speed:1.4,dir:-1,offset:1},{path:[[310,210],[338,210]],speed:1.4,dir:1},{path:[[310,248],[338,248]],speed:1.4,dir:-1,offset:1},{path:[[372,66],[444,66],[444,138],[372,138],[372,66]],loop:true,speed:2.4,dir:1},{path:[[372,66],[444,66],[444,138],[372,138],[372,66]],loop:true,speed:2.4,dir:1,offset:0.25},{path:[[372,66],[444,66],[444,138],[372,138],[372,66]],loop:true,speed:2.4,dir:1,offset:0.5},{path:[[372,66],[444,66],[444,138],[372,138],[372,66]],loop:true,speed:2.4,dir:1,offset:0.75}]},
 
-    {id:"o1", tier:"optional", label:"OPTIONAL 1", start:[60,174], exitCheck:"exit",
+    {id:"o1", name:"Crossfire", tier:"optional", label:"OPTIONAL 1", start:[60,174], exitCheck:"exit",
       walls:[[36,120,132,228],[420,120,516,228],[132,120,420,168],[132,180,420,228],[252,120,312,228]],
       coins:[[168,144],[168,204],[384,144],[384,204]],
       checks:[{name:"spawn",kind:"spawn",x:60,y:174,w:24,h:24},{name:"cp1",kind:"checkpoint",x:300,y:174,w:24,h:24},{name:"exit",kind:"exit",x:492,y:174,w:24,h:24}],
       checkpoints:{cp1:["spawn"],exit:["cp1"]},
       enemies:[{path:[[216,132],[276,132],[336,132]],speed:4,dir:1},{path:[[216,216],[276,216],[336,216]],speed:4,dir:-1},{path:[[264,144],[264,174],[264,204]],speed:3,dir:1},{path:[[108,144],[108,174],[108,204]],speed:2,dir:1},{path:[[444,144],[444,174],[444,204]],speed:2,dir:-1}]},
 
-    {id:"o2", tier:"optional", label:"OPTIONAL 2", start:[60,120], exitCheck:"exit",
+    {id:"o2", name:"Switchyard", tier:"optional", label:"OPTIONAL 2", start:[60,120], exitCheck:"exit",
       walls:[[36,144,516,216],[120,96,192,144],[360,216,432,276],[36,96,132,264],[420,96,516,264]],
       coins:[[168,120],[372,252],[276,180]],
       checks:[{name:"spawn",kind:"spawn",x:60,y:120,w:24,h:24},{name:"cp1",kind:"checkpoint",x:444,y:120,w:24,h:24},{name:"exit",kind:"exit",x:492,y:240,w:24,h:24}],
       checkpoints:{cp1:["spawn"],exit:["cp1"]},
       enemies:[{path:[[216,156],[276,156],[336,156]],speed:3,dir:1},{path:[[132,108],[132,126],[132,144]],speed:3,dir:1},{path:[[420,228],[420,246],[420,264]],speed:3,dir:-1},{path:[[84,168],[84,192],[84,216]],speed:3,dir:1},{path:[[444,168],[444,192],[444,216]],speed:3,dir:-1},{path:[[96,204],[156,204],[216,204]],speed:4,dir:1}]},
 
-    {id:"o3", tier:"optional", label:"OPTIONAL 3", start:[60,108], exitCheck:"exit",
+    {id:"o3", name:"Four Corners", tier:"optional", label:"OPTIONAL 3", start:[60,108], exitCheck:"exit",
       walls:[[48,48,156,120],[396,48,504,120],[48,228,156,300],[396,228,504,300],[228,132,324,216],[156,72,396,96],[156,252,396,276],[96,120,120,228],[432,120,456,228],[264,96,288,132],[264,216,288,252],[156,168,228,192],[324,168,396,192]],
       coins:[[108,84],[468,84],[108,264],[468,264],[276,174],[276,264]],
       checks:[{name:"spawn",kind:"spawn",x:60,y:108,w:24,h:24},{name:"cp1",kind:"checkpoint",x:468,y:108,w:24,h:24},{name:"cp2",kind:"checkpoint",x:492,y:240,w:24,h:24},{name:"exit",kind:"exit",x:492,y:264,w:24,h:24}],
       checkpoints:{cp1:["spawn"],cp2:["cp1"],exit:["cp2"]},
-      enemies:[{path:[[84,60],[108,60],[132,60]],speed:3,dir:1},{path:[[420,60],[444,60],[468,60]],speed:3,dir:1},{path:[[84,240],[108,240],[132,240]],speed:3,dir:1},{path:[[408,240],[432,240],[456,240]],speed:3,dir:-1},{path:[[240,156],[270,156],[300,156]],speed:3,dir:1},{path:[[276,144],[276,174],[276,204]],speed:3,dir:-1}]}
+      enemies:[{path:[[84,60],[108,60],[132,60]],speed:3,dir:1},{path:[[420,60],[444,60],[468,60]],speed:3,dir:1},{path:[[84,240],[108,240],[132,240]],speed:3,dir:1},{path:[[408,240],[432,240],[456,240]],speed:3,dir:-1},{path:[[240,156],[270,156],[300,156]],speed:3,dir:1},{path:[[276,144],[276,174],[276,204]],speed:3,dir:-1}]},
+
+    // Four bigger stages. Their patrols are generated by the helpers below.
+    {id:"x1", name:"Serpentine", tier:"optional", label:"LEVEL 7", start:[48,54], exitCheck:"exit",
+      walls:[[24,24,526,84],[466,84,526,144],[24,144,526,204],[24,204,84,264],[24,264,526,324]],
+      coins:[[276,36],[276,192],[168,156],[276,294]],
+      checks:[{name:"spawn",kind:"spawn",x:48,y:54,w:24,h:24},{name:"cp1",kind:"checkpoint",x:498,y:114,w:24,h:24},{name:"cp2",kind:"checkpoint",x:54,y:234,w:24,h:24},{name:"exit",kind:"exit",x:504,y:294,w:24,h:24}],
+      checkpoints:{cp1:["spawn"],cp2:["cp1"],exit:["cp2"]},
+      enemies:[].concat(posts(96,456,40,32,76,2.6),posts(96,440,43,152,196,3.2),pairs(130,460,66,294,19,.09))},
+
+    {id:"x2", name:"The Windmill", tier:"optional", label:"LEVEL 8", start:[48,174], exitCheck:"exit",
+      walls:[[24,144,90,204],[90,24,460,324],[460,144,526,204]],
+      coins:[[111,45],[439,45],[439,303],[111,303]],
+      checks:[{name:"spawn",kind:"spawn",x:48,y:174,w:24,h:24},{name:"exit",kind:"exit",x:502,y:174,w:24,h:24}],
+      checkpoints:{exit:["spawn"]},
+      enemies:mill(275,174,4,[18,40,62,84,106,128,150],.02)},
+
+    {id:"x3", name:"Rush Hour", tier:"optional", label:"LEVEL 9", start:[54,312], exitCheck:"exit",
+      walls:[[24,294,120,330],[24,54,526,294],[430,18,526,54]],
+      coins:[[48,240],[502,240],[275,174],[48,108],[502,108]],
+      checks:[{name:"spawn",kind:"spawn",x:54,y:312,w:24,h:24},{name:"exit",kind:"exit",x:502,y:36,w:24,h:24}],
+      checkpoints:{exit:["spawn"]},
+      enemies:[].concat(belt(72,222,478,258,9,2.6),belt(72,156,478,192,8,-3.2),belt(72,90,478,126,7,3.8))},
+
+    {id:"x4", name:"The Last Gate", tier:"optional", label:"LEVEL 10", start:[42,42], exitCheck:"exit",
+      walls:[[24,24,220,220],[98,220,146,324],[98,270,526,324],[456,180,526,270],[260,24,526,180]],
+      coins:[[202,42],[42,202],[300,282],[502,102],[284,156]],
+      checks:[{name:"spawn",kind:"spawn",x:42,y:42,w:24,h:24},{name:"cp1",kind:"checkpoint",x:122,y:297,w:24,h:24},{name:"cp2",kind:"checkpoint",x:492,y:225,w:24,h:24},{name:"exit",kind:"exit",x:284,y:42,w:24,h:24}],
+      checkpoints:{cp1:["spawn"],cp2:["cp1"],exit:["cp2"]},
+      enemies:[].concat(mill(122,122,3,[16,36,56,76],-.03),posts(170,440,38,278,316,2.8),belt(320,54,474,150,8,3))}
   ];
 
   var MANDATORY = 3;
@@ -202,7 +275,9 @@
     clearStat:document.getElementById("clear-stat"), next:document.getElementById("nextBtn"),
     challenge:document.getElementById("challengeBtn"), retry:document.getElementById("retryBtn"),
     arcade:document.getElementById("arcadeBtn"), challenges:document.getElementById("challenges"),
-    grid:document.getElementById("challenge-grid"), back:document.getElementById("challengeBack")
+    grid:document.getElementById("challenge-grid"), back:document.getElementById("challengeBack"),
+    best:document.getElementById("best"), stageName:document.getElementById("stage-name"), stages:document.getElementById("stagesBtn"),
+    paused:document.getElementById("paused"), pausedK:document.getElementById("paused-k"), pause:document.getElementById("pauseBtn"), mute:document.getElementById("muteBtn")
   };
 
   var mask=new Uint8Array(W*H);
@@ -218,7 +293,22 @@
     if(arcadeMode||!LEDGER)return;
     LEDGER.update(function(d){ d.l2.deaths=mandatoryDeaths; d.l2.steps=totalSteps; if(extra)extra(d); });
   }
-  var returnState="intro";
+  var returnState="intro", marks=[],newBest=false;
+
+  /* Kept between visits: stages opened, best time per stage in steps, stage to continue from, and sound. */
+  var SAVE="whg-my-edition.v1", save=loadSave();
+  function loadSave(){
+    var out={open:1,best:{},at:0,mute:false},d=null;
+    try{ d=JSON.parse(localStorage.getItem(SAVE)); }catch(e){}
+    if(!d||typeof d!=="object") return out;
+    if(d.open>=1) out.open=Math.min(LEVELS.length,Math.floor(d.open));
+    if(d.at>=0) out.at=Math.min(out.open-1,Math.floor(d.at));
+    LEVELS.forEach(function(s){ var b=d.best&&d.best[s.id]; if(typeof b==="number"&&b>0&&isFinite(b)) out.best[s.id]=b; });
+    out.mute=d.mute===true;
+    return out;
+  }
+  function store(){ try{localStorage.setItem(SAVE,JSON.stringify(save));}catch(e){} }
+  function secs(steps){ return steps?(steps/30).toFixed(1)+"s":"--"; }
 
   function loadProgress(){
     try{
@@ -230,6 +320,7 @@
   function saveProgress(){ try{localStorage.setItem("evo.l2progress",JSON.stringify(progress));}catch(e){} }
   function pad(n){ return String(n).padStart(2,"0"); }
   function beep(freq,dur,type,vol){
+    if(save.mute)return;
     try{
       var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
       if(!window.__l2ac) window.__l2ac=new AC();
@@ -302,7 +393,8 @@
 
   function loadLevel(index,autoStart){
     stageIndex=Math.max(0,Math.min(LEVELS.length-1,index));
-    stage=LEVELS[stageIndex];level=stage;
+    stage=LEVELS[stageIndex];level=stage;marks=[];
+    if(autoStart){ save.at=stageIndex;store(); }
     buildMask();
     player.x=stage.start[0];player.y=stage.start[1];
     respawn={x:player.x,y:player.y};currentCheck="spawn";
@@ -312,7 +404,8 @@
     enemies=stage.enemies.map(initEnemy);
     elapsedSteps=0;moveReady=true;deathT=0;leftSpawn=false;started=!!autoStart;
     state=autoStart?"playing":"intro";
-    el.home.hidden=!!autoStart;el.clear.hidden=true;el.challenges.hidden=true;
+    el.home.hidden=!!autoStart;el.clear.hidden=true;el.challenges.hidden=true;el.paused.hidden=true;
+    if(autoStart&&document.activeElement) document.activeElement.blur();
     if(autoStart) logL2(function(d){d.l2.inLevel=true;});
     updateHud();draw();
   }
@@ -321,6 +414,7 @@
     if(!moveReady)return;
     deaths++;if(stage.tier==="mandatory") mandatoryDeaths++;
     logL2();
+    marks.push([player.x,player.y]);if(marks.length>40)marks.shift();
     moveReady=false;deathT=15;beep(150,.24,"sawtooth",.08);
     updateHud();
   }
@@ -339,26 +433,27 @@
     if(!arcadeMode && state==="clear" && done===MANDATORY) label="3 / 3 LEVELS";
     el.level.textContent=label;
     el.coins.textContent=collected+" / "+totalCoins;
+    el.stageName.textContent=stage?stage.name:"STAGE";el.best.textContent=stage?secs(save.best[stage.id]):"--";
     var shown=arcadeMode?elapsedSteps:totalSteps;
     el.time.textContent=pad(Math.floor(shown/30/60))+":"+pad(Math.floor(shown/30)%60);
   }
 
   function setClear(kind){
     state="clear";el.home.hidden=true;el.challenges.hidden=true;el.clear.hidden=false;
-    el.next.hidden=false;el.challenge.hidden=false;el.retry.hidden=false;el.arcade.hidden=!arcadeMode;
-    el.clearK.textContent=kind==="final"?"ALL SIX COMPLETE":(arcadeMode?"STAGE CLEAR":stage.label+" CLEAR");
+    el.next.hidden=false;el.retry.hidden=false;el.arcade.hidden=kind!=="final";
+    el.clearK.textContent=kind==="final"?"ALL TEN COMPLETE":(arcadeMode?stage.name:stage.label+" CLEAR");
     el.clearH.innerHTML=kind==="final"?(arcadeMode?"ALL STAGES<br>CLEAR":"STAGE 2<br>COMPLETE"):"STAGE<br>CLEAR";
     var stageText=arcadeMode?pad(stageIndex+1)+" / "+pad(LEVELS.length)+" STAGES":pad(Math.min(doneMandatory(),3))+" / 3 LEVELS";
-    el.clearStat.textContent=(kind==="final"?"ALL LEVELS CLEARED · ":"")+stageText+" · TOTAL DEATHS "+deaths+" · TOTAL TIME "+((arcadeMode?elapsedSteps:totalSteps)/30).toFixed(1)+"s";
+    el.clearStat.textContent=stageText+" · TIME "+secs(elapsedSteps)+(newBest?" · NEW BEST":" · BEST "+secs(save.best[stage.id]))+" · DEATHS "+deaths;
     if(kind==="final"){
-      if(arcadeMode){ el.next.hidden=true;el.challenge.hidden=true; }
-      else { el.next.textContent="MOVE TO SUBMISSION →";el.challenge.hidden=true; }
+      if(arcadeMode){ el.next.hidden=true; }
+      else { el.next.textContent="MOVE TO SUBMISSION →"; }
     } else if(arcadeMode){
-      el.next.textContent="NEXT STAGE →";el.challenge.hidden=true;
+      el.next.textContent="NEXT STAGE →";
     } else if(stage.tier==="optional"){
-      el.next.textContent="BACK TO FINAL GATE";el.challenge.hidden=true;
+      el.next.textContent="BACK TO FINAL GATE";
     } else {
-      el.next.textContent="CONTINUE →";el.challenge.hidden=true;
+      el.next.textContent="CONTINUE →";
     }
     updateHud();
   }
@@ -396,11 +491,15 @@
   function completeStage(){
     if(state!=="playing")return;
     state="clear";beep(720,.14,"square",.06);markStageDone();
+    var old=save.best[stage.id];newBest=!!old&&elapsedSteps<old;
+    if(!old||elapsedSteps<old) save.best[stage.id]=elapsedSteps;
+    save.open=Math.max(save.open,Math.min(stageIndex+2,LEVELS.length));save.at=Math.min(stageIndex+1,LEVELS.length-1);store();
     if(!arcadeMode && stage.id==="m3") setClear("final");
-    else setClear("clear");
+    else setClear(stageIndex===LEVELS.length-1?"final":"clear");
   }
 
   function update(){
+    if(state==="paused"||state==="challenges")return;
     elapsedSteps++;
     if(started&&state==="playing"&&!arcadeMode){ totalSteps++; if(totalSteps%30===0) logL2(); }
     advanceEnemies();
@@ -460,6 +559,8 @@
         ctx.fillRect(ch.x-6,ch.y-7,12,14);ctx.strokeStyle="#0b0a0d";ctx.lineWidth=2;ctx.strokeRect(ch.x-6,ch.y-7,12,14);
       }
     });
+    ctx.strokeStyle="rgba(252,0,64,.35)";ctx.lineWidth=2;   // where you died this stage
+    marks.forEach(function(m){ ctx.beginPath();ctx.moveTo(m[0]-4,m[1]-4);ctx.lineTo(m[0]+4,m[1]+4);ctx.moveTo(m[0]+4,m[1]-4);ctx.lineTo(m[0]-4,m[1]+4);ctx.stroke(); });
     coins.forEach(function(c){
       if(c.taken)return;
       ctx.fillStyle="#0b0a0d";ctx.beginPath();ctx.arc(c.x,c.y,6.5,0,Math.PI*2);ctx.fill();
@@ -484,24 +585,55 @@
   function beginStage(){ if(state!=="intro")return;started=true;state="playing";el.home.hidden=true;el.clear.hidden=true;logL2(function(d){d.l2.inLevel=true;});startLoop(); }
   function restartStage(){ loadLevel(stageIndex,true);startLoop(); }
   function showChallenges(){
-    returnState=state;state="challenges";el.home.hidden=true;el.clear.hidden=true;el.challenges.hidden=false;
+    if(state==="playing"||state==="challenges")return;
+    returnState=state;state="challenges";el.home.hidden=el.clear.hidden=el.paused.hidden=true;el.challenges.hidden=false;
     el.grid.innerHTML="";
-    LEVELS.slice(MANDATORY).forEach(function(s){
-      var b=document.createElement("button");b.type="button";
-      b.textContent=s.label+(progress.optional[s.id]?" ✓":"");
-      b.addEventListener("click",function(){loadLevel(LEVELS.indexOf(s),true);startLoop();});
+    LEVELS.forEach(function(s,i){
+      var b=document.createElement("button");b.type="button";b.disabled=i>=save.open;b.setAttribute("aria-label","Stage "+(i+1)+", "+s.name);
+      if(!save.best[s.id]) b.className="alt";
+      b.innerHTML="<b>"+pad(i+1)+"</b>"+s.name+"<small>"+(b.disabled?"LOCKED":secs(save.best[s.id]))+"</small>";
+      b.addEventListener("click",function(){deaths=0;loadLevel(i,true);startLoop();});
       el.grid.appendChild(b);
     });
+    el.grid.children[stageIndex].focus();
   }
   function backFromChallenges(){
-    el.challenges.hidden=true;loadLevel(2,false);setClear("final");
+    el.challenges.hidden=true;state=returnState;
+    (state==="intro"?el.home:state==="paused"?el.paused:el.clear).hidden=false;
   }
+  function pause(){
+    if(state!=="playing")return;
+    state="paused";keys.left=keys.right=keys.up=keys.down=false;
+    el.pausedK.textContent="STAGE "+pad(stageIndex+1)+" · "+stage.name;el.paused.hidden=false;document.getElementById("resumeBtn").focus();
+  }
+  function resume(){ if(state!=="paused")return;state="playing";el.paused.hidden=true;if(document.activeElement)document.activeElement.blur(); }
+  function showMute(){ el.mute.textContent=save.mute?"SOUND OFF":"SOUND ON"; }
+  function toggleMute(){ save.mute=!save.mute;store();showMute(); }
 
   el.start.addEventListener("click",beginStage);
   el.next.addEventListener("click",nextStep);
   el.retry.addEventListener("click",restartStage);
   el.challenge.addEventListener("click",showChallenges);
   el.back.addEventListener("click",backFromChallenges);
+  el.stages.addEventListener("click",showChallenges);
+  el.arcade.addEventListener("click",function(e){e.preventDefault();deaths=0;loadLevel(0,true);startLoop();});
+  el.pause.addEventListener("click",function(){ if(state==="paused")resume();else pause(); });
+  el.mute.addEventListener("click",toggleMute);
+  document.getElementById("resumeBtn").addEventListener("click",resume);
+  document.getElementById("againBtn").addEventListener("click",restartStage);
+  document.getElementById("pickBtn").addEventListener("click",showChallenges);
+  showMute();
+
+  /* Drag on the board to move: the direction is measured from where the finger went down, and that point trails behind it. */
+  var hold=null;
+  cvs.addEventListener("pointerdown",function(e){ if(hold)return;hold={id:e.pointerId,x:e.clientX,y:e.clientY};try{cvs.setPointerCapture(e.pointerId);}catch(_){} });
+  cvs.addEventListener("pointermove",function(e){
+    if(!hold||e.pointerId!==hold.id)return;
+    var x=e.clientX-hold.x,y=e.clientY-hold.y,d=Math.hypot(x,y),far=d>10;
+    keys.right=far&&x>d*.38;keys.left=far&&x<-d*.38;keys.down=far&&y>d*.38;keys.up=far&&y<-d*.38;
+    if(d>40){ hold.x+=x*(1-40/d);hold.y+=y*(1-40/d); }
+  });
+  ["pointerup","pointercancel"].forEach(function(n){cvs.addEventListener(n,function(e){ if(hold&&e.pointerId===hold.id){hold=null;keys.left=keys.right=keys.up=keys.down=false;} });});
 
   var KEY={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down",a:"left",d:"right",w:"up",s:"down"};
   document.addEventListener("keydown",function(e){
@@ -521,19 +653,25 @@
         }else{
           deaths=0;mandatoryDeaths=0;
           LEVELS.forEach(function(s){if(s.tier==="mandatory")progress.mandatory[s.id]=1;else progress.optional[s.id]=1;});
-          saveProgress();loadLevel(LEVELS.length-1,false);setClear("final");
+          save.open=LEVELS.length;store();saveProgress();loadLevel(LEVELS.length-1,false);setClear("final");
         }
         return;
       }
     }
-    var dir=KEY[k]||KEY[(k||"").toLowerCase()];
-    if(dir){e.preventDefault();keys[dir]=true;return;}
-    if((k===" "||k==="Enter")&&state==="intro"){e.preventDefault();beginStage();return;}
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    var dir=KEY[k]||KEY[(k||"").toLowerCase()], low=(k||"").toLowerCase();
+    if(dir){e.preventDefault();if(state==="playing"||state==="intro")keys[dir]=true;return;}
+    if(low==="p"||k==="Escape"){ if(state==="playing")pause();else if(state==="paused")resume();else if(state==="challenges")backFromChallenges();return; }
+    if(low==="r"&&(state==="playing"||state==="paused"||state==="clear")){ restartStage();return; }
+    if(low==="m"){ toggleMute();return; }
+    if((k===" "||k==="Enter")&&state==="clear"&&document.activeElement===document.body&&!el.next.hidden){ e.preventDefault();nextStep();return; }
+    if((k===" "||k==="Enter")&&state==="intro"&&document.activeElement===document.body){e.preventDefault();beginStage();return;}
   },true);
   document.addEventListener("keyup",function(e){
     var k=e.key,dir=KEY[k]||KEY[(k||"").toLowerCase()];if(dir){e.preventDefault();keys[dir]=false;}
   },true);
   window.addEventListener("blur",function(){keys.left=keys.right=keys.up=keys.down=false;});
+  document.addEventListener("visibilitychange",function(){ if(document.hidden)pause(); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-dir]"),function(b){
     var dir=b.getAttribute("data-dir");
     b.addEventListener("pointerdown",function(e){e.preventDefault();keys[dir]=true;});
@@ -573,7 +711,7 @@
         logL2(function(d){ d.l2.inLevel=false; d.l2.reloads=(d.l2.reloads||0)+1; });
       }
     }
-    if(arcadeMode){progress={v:1,mandatory:{m1:0,m2:0,m3:0},optional:{o1:0,o2:0,o3:0},lastMandatory:null,mandatoryDeaths:0};loadLevel(0,false);}
+    if(arcadeMode){progress={v:1,mandatory:{m1:0,m2:0,m3:0},optional:{o1:0,o2:0,o3:0},lastMandatory:null,mandatoryDeaths:0};loadLevel(save.at,false);if(save.at)el.start.textContent="CONTINUE · STAGE "+(save.at+1);}
     else if(doneMandatory()===MANDATORY){loadLevel(2,false);setClear("final");}
     else{
       var first=0;for(var i=0;i<MANDATORY;i++) if(!progress.mandatory[LEVELS[i].id]){first=i;break;}
