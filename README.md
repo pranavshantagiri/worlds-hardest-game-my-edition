@@ -9,3 +9,5 @@ Move with the arrow keys or WASD. `P` pauses, `R` retries, `M` mutes. On a phone
 Your best times and the stages you have opened are saved in your browser.
 
 To run it locally, open `index.html`. There is nothing to install.
+
+Every stage gives you a rank from C to S, measured against a good route through it. Clear all ten to get a gold trim and open **Marathon**: the whole game in one go, on one clock.
