@@ -1,13 +1,15 @@
 # World's Hardest Game (My Edition)
 
-Get the red square through ten stages. Collect every amber marker, avoid the blue patrols, and reach the exit.
+![Stage 1, Patrol Lanes: a red square, three amber markers and nine blue patrols](docs/stage-1.webp)
 
-**Play:** https://pranavshantagiri.github.io/worlds-hardest-game-my-edition/
+Ten stages, one red square, a lot of deaths. Collect the amber markers, don't touch anything blue, reach the exit.
 
-Move with the arrow keys or WASD. `P` pauses, `R` retries, `M` mutes. On a phone, drag on the board or use the pad below it.
+**[Play it in your browser](https://pranavshantagiri.github.io/worlds-hardest-game-my-edition/)**
 
-Your best times and the stages you have opened are saved in your browser.
+Arrow keys or WASD to move, `P` to pause, `R` to retry, `M` to mute. On a phone, drag on the board or use the pad under it.
 
-To run it locally, open `index.html`. There is nothing to install.
+Each stage ranks you from C to S against a good route. Finish all ten and you get a gold trim and **Marathon**, the whole game on one clock.
 
-Every stage gives you a rank from C to S, measured against a good route through it. Clear all ten to get a gold trim and open **Marathon**: the whole game in one go, on one clock.
+The whole thing is one `index.html`. Open it and it runs. Best times stay in your browser.
+
+If you like this, [Turncoat](https://github.com/pranavshantagiri/turncoat) is what it turned into.
